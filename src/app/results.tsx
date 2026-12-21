@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BackHandler, View } from 'react-native';
+import { BackHandler, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, Button, Card, IconBadge, Ring, Row, Screen } from '../ui';
@@ -11,6 +11,8 @@ import { catById } from '../data/categories';
 import { recommendCategory } from '../lib/recommend';
 import { Item } from '../engine/types';
 import { space } from '../theme/tokens';
+import { Confetti, CountUp, PulseIcon } from '../ui/fx';
+import { playSound } from '../lib/sound';
 
 const title = (it: Item) => (it.kind === 'choice' ? (it.display ? `${it.prompt} ${it.display}` : it.prompt) : it.kind === 'memory' ? 'Remember the sequence' : 'Find the odd symbol');
 const summary = (pct: number) => pct >= 90 ? 'Outstanding! Your focus was razor sharp.' : pct >= 70 ? 'Great work. You are building real momentum.' : pct >= 40 ? 'Good effort. Practice makes these feel easier.' : 'Every round trains your brain. Try Practice mode for step-by-step explanations.';
@@ -19,6 +21,9 @@ export default function Results() {
   const router = useRouter();
   const { colors } = useTheme();
   const { last, profile } = useStore();
+  const { width } = useWindowDimensions();
+  const celebrate = !!last && (last.result?.leveledUp || (last.result?.newAchievements?.length ?? 0) > 0 || (last.review.length > 0 && last.review.every((x) => x.correct)));
+  useEffect(() => { if (last?.result?.leveledUp) playSound('levelup', profile.sound); else if (celebrate) playSound('combo', profile.sound); }, [last, celebrate, profile.sound]);
   useEffect(() => { const s = BackHandler.addEventListener('hardwareBackPress', () => { router.replace('/(tabs)'); return true; }); return () => s.remove(); }, [router]);
   if (!last) return <Screen><AppText v="title">No results</AppText><Button label="Home" onPress={() => router.replace('/(tabs)')} /></Screen>;
   const r = last.result;
@@ -32,6 +37,7 @@ export default function Results() {
   const again = () => router.replace({ pathname: '/play', params: { category: last.category, mode: last.mode === 'daily' ? 'practice' : last.mode } });
   return (
     <Screen>
+      <Confetti show={celebrate} width={width} />
       <View style={{ alignItems: 'center', gap: space.md }}>
         <Ring value={pct / 100} size={150} stroke={14} color={pct >= 70 ? colors.accent : colors.primary}>
           <AppText v="display">{pct}%</AppText><AppText v="caption" color={colors.muted}>score</AppText>
@@ -44,9 +50,11 @@ export default function Results() {
       </Row>
       <Card tint={colors.primary + '22'}>
         <Row style={{ justifyContent: 'space-between' }}>
-          <View><AppText v="caption" color={colors.muted}>XP earned</AppText><AppText v="title" color={colors.accent}>+{r?.xpGained ?? 0}</AppText></View>
+          <View><AppText v="caption" color={colors.muted}>XP earned</AppText><CountUp to={r?.xpGained ?? 0} prefix="+" color={colors.accent} /></View>
           <View style={{ alignItems: 'flex-end' }}><AppText v="caption" color={colors.muted}>Level</AppText><AppText v="title">{levelForXp(profile.xp)}</AppText></View>
         </Row>
+        {r?.comboBonus > 0 ? <Row><Ionicons name="flame" size={16} color={colors.warn} /><AppText v="caption" color={colors.warn}>Combo bonus included: +{r.comboBonus} XP</AppText></Row> : null}
+        {profile.streak.current > 0 ? <Row><PulseIcon name="flame" color={colors.warn} size={22} /><AppText v="label">{profile.streak.current}-day streak</AppText></Row> : null}
         {r?.flagged ? <AppText v="caption" color={colors.warn}>This round was too fast to count for XP.</AppText> : null}
         {last.hintsUsed > 0 ? <AppText v="caption" color={colors.muted}>{last.hintsUsed} hint{last.hintsUsed > 1 ? 's' : ''} used, so a little XP was traded for help.</AppText> : null}
         {r?.leveledUp ? <AppText v="label" color={colors.accent}>Level up! 🎉</AppText> : null}

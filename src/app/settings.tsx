@@ -34,6 +34,10 @@ export default function Settings() {
           <AppText v="label">Haptic feedback</AppText>
           <Switch value={profile.haptics} onValueChange={(v) => update((p) => ({ ...p, haptics: v }))} accessibilityLabel="Haptic feedback" trackColor={{ true: colors.primary }} />
         </Row>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <AppText v="label">Sound effects</AppText>
+          <Switch value={profile.sound} onValueChange={(v) => update((p) => ({ ...p, sound: v }))} accessibilityLabel="Sound effects" trackColor={{ true: colors.primary }} />
+        </Row>
       </View></Card>
       <Card><View style={{ gap: space.md }}>
         <AppText v="heading">Legal</AppText>

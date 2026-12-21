@@ -1,11 +1,12 @@
 {
   "name": "brainrush-ai",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "expo": "~58.0.26",
+    "expo-audio": "~58.0.12",
     "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-font": "^58.0.12",

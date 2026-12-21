@@ -1,6 +1,10 @@
 import React from 'react';
 import { View } from 'react-native';
-import { AppText, Card, Empty, ProgressBar, Row, Screen } from '../../ui';
+import { useRouter } from 'expo-router';
+import { AppText, Button, Card, Empty, ProgressBar, Row, Screen } from '../../ui';
+import { StreakCalendar } from '../../ui/StreakCalendar';
+import { Radar } from '../../ui/Radar';
+import { accuracyOn, brainReport } from '../../engine/report';
 import { useStore } from '../../state/store';
 import { useTheme } from '../../theme/ThemeProvider';
 import { levelForXp } from '../../engine/progress';
@@ -11,6 +15,12 @@ import { space } from '../../theme/tokens';
 export default function Progress() {
   const { profile } = useStore();
   const { colors } = useTheme();
+  const router = useRouter();
+  const report = brainReport(profile);
+  const weekNow = accuracyOn(profile, lastDays(7)), weekPrev = accuracyOn(profile, lastDays(14).slice(0, 7));
+  const delta = weekNow !== null && weekPrev !== null ? Math.round((weekNow - weekPrev) * 100) : null;
+  const weakest = report.weakest ? CATEGORIES.find((c) => c.id === report.weakest) : null;
+  const strongest = report.strongest ? CATEGORIES.find((c) => c.id === report.strongest) : null;
   const days = lastDays(7);
   const vals = days.map((d) => profile.xpByDay[d] ?? 0);
   const max = Math.max(50, ...vals);
@@ -24,6 +34,29 @@ export default function Progress() {
       <AppText v="title" accessibilityRole="header">Progress</AppText>
       <Row style={{ alignItems: 'stretch' }}>{stat('Total XP', profile.xp)}{stat('Level', levelForXp(profile.xp))}{stat('Sessions', total)}</Row>
       <Row style={{ alignItems: 'stretch' }}>{stat('Current streak', profile.streak.current)}{stat('Best streak', profile.streak.best)}</Row>
+
+      <StreakCalendar profile={profile} />
+      <Button label={profile.reminders.enabled ? 'Daily reminder is on' : 'Remind me to practise'} icon="notifications-outline" variant="secondary" onPress={() => router.push('/notifications')} />
+
+      <Card>
+        <AppText v="heading">Brain report</AppText>
+        {report.brainScore === null ? (
+          <Empty icon="pulse-outline" title="Not enough data yet" body="Answer at least 5 questions in a category and your report will appear here." />
+        ) : (
+          <View style={{ gap: space.md, marginTop: space.md, alignItems: 'center' }}>
+            <Radar scores={report.scores} />
+            <Row style={{ alignItems: 'stretch', alignSelf: 'stretch' }}>
+              <Card style={{ flex: 1, alignItems: 'center', padding: space.md }}><AppText v="title" color={colors.primary}>{report.brainScore}</AppText><AppText v="caption" color={colors.muted}>Brain score</AppText></Card>
+              {delta !== null ? <Card style={{ flex: 1, alignItems: 'center', padding: space.md }}><AppText v="title" color={delta >= 0 ? colors.accent : colors.warn}>{delta >= 0 ? '+' : ''}{delta}%</AppText><AppText v="caption" color={colors.muted}>vs last week</AppText></Card> : null}
+            </Row>
+            {strongest ? <AppText color={colors.muted} style={{ alignSelf: 'stretch' }}>Strongest: <AppText v="label">{strongest.title}</AppText></AppText> : null}
+            {weakest ? (<View style={{ alignSelf: 'stretch', gap: space.sm }}>
+              <AppText color={colors.muted}>Needs most practice: <AppText v="label">{weakest.title}</AppText></AppText>
+              <Button label={`Train ${weakest.title}`} icon="barbell-outline" onPress={() => router.push({ pathname: '/play', params: { category: weakest.id, mode: 'practice' } })} />
+            </View>) : null}
+            {report.untried.length > 0 ? <AppText v="caption" color={colors.muted} style={{ alignSelf: 'stretch' }}>{report.untried.length} categor{report.untried.length === 1 ? 'y' : 'ies'} not tried yet. Play them to complete your chart.</AppText> : null}
+          </View>)}
+      </Card>
 
       <Card>
         <AppText v="heading">XP this week</AppText>

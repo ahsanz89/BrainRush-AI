@@ -14,6 +14,8 @@ import { bundledContent } from '../content';
 import { dailySeed, todayISO } from '../lib/date';
 import { difficultyFor } from '../lib/recommend';
 import { catById } from '../data/categories';
+import { ComboChip } from '../ui/fx';
+import { playSound } from '../lib/sound';
 import { radius, space } from '../theme/tokens';
 
 const PRAISE = ['Nice one!', 'Correct!', 'Sharp thinking!', 'Well done!'];
@@ -39,6 +41,9 @@ export default function Play() {
   const [hintText, setHintText] = useState('');
   const [timeLeft, setTimeLeft] = useState(() => limitFor(items[0]));
   const [correctCount, setCorrectCount] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const comboRef = useRef(0);
+  const maxCombo = useRef(0);
   const hints = useRef(0);
   const review = useRef<ReviewEntry[]>([]);
   const item = items[idx];
@@ -50,9 +55,14 @@ export default function Play() {
     if (answered) return;
     review.current.push({ item, correct, answered: label });
     setAnswered({ correct, label, selected });
-    if (correct) setCorrectCount((c) => c + 1);
+    if (correct) {
+      setCorrectCount((c) => c + 1);
+      comboRef.current += 1; maxCombo.current = Math.max(maxCombo.current, comboRef.current);
+    } else comboRef.current = 0;
+    setCombo(comboRef.current);
+    playSound(!correct ? 'wrong' : comboRef.current >= 3 ? 'combo' : 'correct', profile.sound);
     haptic(correct);
-  }, [answered, item, haptic]);
+  }, [answered, item, haptic, profile.sound]);
 
   // per-item timer: the interval callback (not render or effect body) drives state
   const resolveRef = useRef(resolve);
@@ -78,7 +88,7 @@ export default function Play() {
     if (idx + 1 < items.length) { setIdx(idx + 1); setAnswered(null); setEliminated([]); setHintText(''); setTimeLeft(limitFor(items[idx + 1])); return; }
     const correct = review.current.filter((r) => r.correct).length;
     let out: any;
-    update((p) => { out = applySession(p, { category: category as SessionCategory, mode: mode as Mode, total: items.length, correct, hintsUsed: hints.current, durationMs: Date.now() - start, difficulty: difficultyFor(profile.difficulty) }, todayISO()); return out.profile; });
+    update((p) => { out = applySession(p, { category: category as SessionCategory, mode: mode as Mode, total: items.length, correct, hintsUsed: hints.current, durationMs: Date.now() - start, difficulty: difficultyFor(profile.difficulty), maxCombo: maxCombo.current }, todayISO()); return out.profile; });
     setLast({ review: review.current, durationMs: Date.now() - start, hintsUsed: hints.current, category, mode, result: out });
     router.replace('/results');
   };
@@ -108,6 +118,8 @@ export default function Play() {
         <AppText v="label" color={meta?.color ?? colors.primary}>{meta?.title}</AppText>
         {limit ? <Row><Ionicons name="timer-outline" size={18} color={timeLeft <= 5 ? colors.danger : colors.muted} /><AppText v="label" color={timeLeft <= 5 ? colors.danger : colors.muted}>{timeLeft}s</AppText></Row> : <AppText v="caption" color={colors.muted}>{correctCount} correct</AppText>}
       </Row>
+
+      <ComboChip combo={combo} />
 
       {item.kind === 'choice' && <ChoiceView item={item} answered={answered} eliminated={eliminated} onPick={(i) => resolve(i === item.answerIndex, item.options[i], i)} />}
       {item.kind === 'memory' && <MemoryView key={`${item.id}:${replayKey}`} item={item} answered={answered} onResolve={resolve} />}
@@ -160,6 +172,7 @@ function ChoiceView({ item, answered, eliminated, onPick }: { item: ChoiceItem; 
 
 function MemoryView({ item, answered, onResolve }: { item: MemoryItem; answered: Answered | null; onResolve: (c: boolean, l: string) => void }) {
   const { colors } = useTheme();
+  const { profile } = useStore();
   const { width } = useWindowDimensions();
   const [lit, setLit] = useState<number | null>(null);
   const [phase, setPhase] = useState<'show' | 'input'>('show');
@@ -174,6 +187,7 @@ function MemoryView({ item, answered, onResolve }: { item: MemoryItem; answered:
   const press = (t: number) => {
     if (phase !== 'input' || answered) return;
     const next = [...taps, t]; setTaps(next);
+    if (t === item.sequence[taps.length] && next.length < item.sequence.length) playSound('tap', profile.sound);
     if (t !== item.sequence[taps.length]) onResolve(false, 'Wrong tile');
     else if (next.length === item.sequence.length) onResolve(true, 'Correct order');
   };

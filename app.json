@@ -3,13 +3,13 @@
     "name": "BrainRush AI",
     "slug": "brainrush-ai",
     "scheme": "brainrush",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "com.brainrush.ai",
-      "versionCode": 1,
+      "versionCode": 2,
       "predictiveBackGestureEnabled": true,
       "adaptiveIcon": {
         "backgroundColor": "#0F0B24",
@@ -19,6 +19,8 @@
       },
       "blockedPermissions": [
         "android.permission.INTERNET",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",

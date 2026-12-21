@@ -21,7 +21,9 @@ FOR EVERY ROUND
 • Friendly, encouraging feedback and a results summary with suggestions for what to try next
 
 PROGRESS YOU CAN SEE
-• XP, levels and daily streaks
+• XP, levels and daily streaks, with a monthly streak calendar
+• Combo bonuses for answers in a row, with sound effects you can switch off
+• A Brain report that charts your strengths and trains your weakest skill
 • 15 achievements to unlock
 • Weekly activity chart and accuracy for each category
 • Daily goal you set yourself

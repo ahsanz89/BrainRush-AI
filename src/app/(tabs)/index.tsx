@@ -11,6 +11,7 @@ import { todayISO } from '../../lib/date';
 import { recommendCategory } from '../../lib/recommend';
 import { CATEGORIES, catById } from '../../data/categories';
 import { radius, space } from '../../theme/tokens';
+import { PulseIcon } from '../../ui/fx';
 
 export default function Home() {
   const { profile } = useStore();
@@ -36,7 +37,7 @@ export default function Home() {
           <AppText v="title" accessibilityRole="header">{profile.name || 'Ready to train?'}</AppText>
         </View>
         <Row style={{ backgroundColor: colors.surface2, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 44 }} accessibilityLabel={`${streakAlive ? profile.streak.current : 0} day streak`}>
-          <Ionicons name="flame" size={20} color={colors.warn} />
+          <PulseIcon name="flame" size={20} color={colors.warn} />
           <AppText v="label">{streakAlive ? profile.streak.current : 0}</AppText>
         </Row>
       </Row>
