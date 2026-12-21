@@ -15,7 +15,7 @@ for k,f in pages.items():
     d=L['docs'][k]; body=''.join(f'<h2>{html.escape(h)}</h2><p>{html.escape(fill(b))}</p>' for h,b in d['sections'])
     open(f'docs/{f}.html','w').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{d["title"]} - BrainRush AI</title><style>{CSS}</style></head><body><h1>{d["title"]}</h1><p><em>BrainRush AI · Effective {L["effectiveDate"]}</em></p>{body}<footer>{nav}</footer></body></html>')
     open(f'store/policies/{f}.md','w').write(f'# {d["title"]} - BrainRush AI\n\nEffective {L["effectiveDate"]}\n\n'+''.join(f'## {h}\n\n{fill(b)}\n\n' for h,b in d['sections']))
-open('docs/index.html','w').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BrainRush AI</title><style>{CSS}</style></head><body><h1>BrainRush AI</h1><p>Train your brain. Challenge yourself. Grow every day.</p><p>{nav}</p></body></html>')
+open('docs/index.html','w').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BrainRush AI</title><style>{CSS}</style></head><body><h1>BrainRush AI</h1><p>Train your brain. Challenge yourself. Grow every day.</p><p><p><a href="app/"><strong>Open the web app</strong></a> (works on any phone or computer, add it to your home screen)</p>{nav}</p></body></html>')
 import shutil; shutil.copy('store/policies/privacy-policy.md','PRIVACY_POLICY.md')
 warn=[k for k,v in V.items() if 'REPLACE_WITH' in v]
 print('built; placeholders still to fill in src/config.ts:' , warn or 'none')
